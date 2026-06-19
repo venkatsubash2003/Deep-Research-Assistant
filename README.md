@@ -33,7 +33,46 @@ The default model is `gemini-3.1-flash-lite`. You can override it:
 GEMINI_MODEL=gemini-3.5-flash
 ```
 
-## Run
+## LangGraph Workflow
+
+```text
+START
+  -> fetch_links
+     -> scrape_link
+     -> evaluate_and_summarize
+     -> advance_link
+        -> scrape_link again when more links remain
+        -> build_report when all links are processed
+  -> END
+```
+
+The workflow maps to the requested research process:
+
+1. Fetch links from DuckDuckGo.
+2. Loop through each link.
+3. Scrape content from each link.
+4. Feed scraped content to the LLM.
+5. Evaluate source credibility.
+6. Summarize source facts.
+7. Build the final report.
+
+## Run the Streamlit App
+
+```bash
+source venv/bin/activate
+python -m streamlit run streamlit_app.py
+```
+
+The Streamlit UI lets you enter a topic, choose how many links to inspect, and watch the LangGraph workflow progress before the final report is displayed. The Gemini API key is loaded from `.env` or your shell environment and is not shown in the UI.
+
+If `streamlit run streamlit_app.py` uses Anaconda instead of this project's virtual environment, run the command above with `python -m streamlit`. You can confirm the active interpreter with:
+
+```bash
+which python
+python -c "import langgraph; print(langgraph.__version__)"
+```
+
+## Run the CLI
 
 ```bash
 source venv/bin/activate
@@ -57,11 +96,13 @@ python -m deep_research_assistant "LangGraph tutorials" --mock-llm --max-results
 ```text
 deep_research_assistant/
   __main__.py      CLI entry point
+  config.py        Shared environment loading and workflow labels
   graph.py         LangGraph workflow
   llm.py           Gemini client and mock client
   search.py        DuckDuckGo HTML search
   scrape.py        Web page scraping and text extraction
   types.py         Shared state and data shapes
+streamlit_app.py   Streamlit user interface
 ```
 
 ## Notes

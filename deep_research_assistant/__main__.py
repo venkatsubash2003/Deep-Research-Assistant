@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import argparse
-import os
 from pathlib import Path
 
+from .config import load_dotenv
 from .graph import build_graph
 from .llm import GeminiClient, MockLLMClient
 
@@ -16,7 +16,7 @@ def main() -> None:
     parser.add_argument("--mock-llm", action="store_true", help="Run without a Gemini API call.")
     args = parser.parse_args()
 
-    _load_dotenv()
+    load_dotenv()
     llm = MockLLMClient() if args.mock_llm else GeminiClient()
     app = build_graph()
     final_state = app.invoke(
@@ -35,19 +35,6 @@ def main() -> None:
         print(f"Report written to {output}")
     else:
         print(report)
-
-
-def _load_dotenv() -> None:
-    path = Path(".env")
-    if not path.exists():
-        return
-    for line in path.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#") or "=" not in stripped:
-            continue
-        key, value = stripped.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
-
 
 if __name__ == "__main__":
     main()
