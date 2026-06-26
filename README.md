@@ -1,114 +1,158 @@
-# Deep Research Assistant with LangGraph
+<div align="center">
 
-An end-to-end research assistant that follows this workflow:
+# 🔬 Deep Research Assistant
 
-1. Fetch links from DuckDuckGo.
-2. Loop through each link.
-3. Scrape content from each link.
-4. Send the scraped content to a free-tier LLM.
-5. Evaluate credibility.
-6. Summarize facts.
-7. Build a final report with citations.
+### *Powered by LangGraph × Gemini*
 
-The app uses LangGraph for workflow orchestration and the Gemini Developer API as the default LLM provider. Google AI Studio currently offers a free Gemini API tier with free input/output tokens for eligible models. Get an API key from:
+[![LangGraph](https://img.shields.io/badge/LangGraph-Orchestration-6C63FF?style=for-the-badge&logo=python&logoColor=white)](https://github.com/langchain-ai/langgraph)
+[![Gemini](https://img.shields.io/badge/Gemini-Free_Tier-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://aistudio.google.com/app/apikey)
+[![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io)
 
-https://aistudio.google.com/app/apikey
+*An end-to-end AI research pipeline — search, scrape, evaluate, and synthesize into a polished report with citations.*
 
-## Setup
+</div>
+
+---
+
+## ⚡ LangGraph Workflow
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                                                                     │
+│   START                                                             │
+│     │                                                               │
+│     ▼                                                               │
+│  ┌──────────────┐                                                   │
+│  │ fetch_links  │  ── DuckDuckGo search → collect URLs             │
+│  └──────┬───────┘                                                   │
+│         │                                                           │
+│         ▼                                                           │
+│  ┌──────────────┐                                                   │
+│  │ scrape_link  │  ── Extract text & metadata from each page       │
+│  └──────┬───────┘                                                   │
+│         │                                                           │
+│         ▼                                                           │
+│  ┌────────────────────────┐                                         │
+│  │ evaluate_and_summarize │  ── LLM: credibility score + facts     │
+│  └──────────┬─────────────┘                                         │
+│             │                                                       │
+│             ▼                                                       │
+│  ┌──────────────────┐                                               │
+│  │  advance_link    │                                               │
+│  └────┬─────────────┘                                               │
+│       │                                                             │
+│       ├── more links? ──► scrape_link (loop)                       │
+│       │                                                             │
+│       └── all done?  ──► build_report ──► END                      │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+| Stage | Node | What Happens |
+|:-----:|------|--------------|
+| 🔍 | **`fetch_links`** | Queries DuckDuckGo and collects source URLs |
+| 🌐 | **`scrape_link`** | Downloads and extracts clean text from each page |
+| 🧠 | **`evaluate_and_summarize`** | LLM scores credibility and pulls key facts |
+| 🔄 | **`advance_link`** | Routes to next link or triggers final report |
+| 📄 | **`build_report`** | Assembles findings into a cited Markdown report |
+
+---
+
+## 🚀 Quick Start
+
+**1 — Clone & activate your environment**
 
 ```bash
 source venv/bin/activate
 cp .env.example .env
 ```
 
-Edit `.env` and set:
+**2 — Add your Gemini API key**
 
 ```bash
+# .env
 GEMINI_API_KEY=your_api_key_here
 ```
 
-The default model is `gemini-3.1-flash-lite`. You can override it:
+> 🔑 Get a free key at [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
+
+**3 — (Optional) Override the model**
 
 ```bash
-GEMINI_MODEL=gemini-3.5-flash
+GEMINI_MODEL=gemini-3.5-flash   # default: gemini-3.1-flash-lite
 ```
 
-## LangGraph Workflow
+---
 
-```text
-START
-  -> fetch_links
-     -> scrape_link
-     -> evaluate_and_summarize
-     -> advance_link
-        -> scrape_link again when more links remain
-        -> build_report when all links are processed
-  -> END
-```
-
-The workflow maps to the requested research process:
-
-1. Fetch links from DuckDuckGo.
-2. Loop through each link.
-3. Scrape content from each link.
-4. Feed scraped content to the LLM.
-5. Evaluate source credibility.
-6. Summarize source facts.
-7. Build the final report.
-
-## Run the Streamlit App
+## 🖥️ Streamlit UI
 
 ```bash
 source venv/bin/activate
 python -m streamlit run streamlit_app.py
 ```
 
-The Streamlit UI lets you enter a topic, choose how many links to inspect, and watch the LangGraph workflow progress before the final report is displayed. The Gemini API key is loaded from `.env` or your shell environment and is not shown in the UI.
+Enter a topic, choose how many links to inspect, and watch the workflow progress in real time before the final report is displayed.
 
-If `streamlit run streamlit_app.py` uses Anaconda instead of this project's virtual environment, run the command above with `python -m streamlit`. You can confirm the active interpreter with:
+> **Tip:** If `streamlit run` picks up Anaconda instead of your venv, use `python -m streamlit run` and verify with:
+> ```bash
+> which python
+> python -c "import langgraph; print(langgraph.__version__)"
+> ```
+
+---
+
+## ⌨️ CLI Usage
+
+**Basic research**
 
 ```bash
-which python
-python -c "import langgraph; print(langgraph.__version__)"
-```
-
-## Run the CLI
-
-```bash
-source venv/bin/activate
 python -m deep_research_assistant "impact of AI agents on software engineering" --max-results 5
 ```
 
-Save the report to a file:
+**Save report to file**
 
 ```bash
-python -m deep_research_assistant "renewable energy storage trends" --max-results 6 --output reports/storage.md
+python -m deep_research_assistant "renewable energy storage trends" \
+  --max-results 6 \
+  --output reports/storage.md
 ```
 
-For a no-API smoke test, use mock mode:
+**Smoke test (no API key needed)**
 
 ```bash
 python -m deep_research_assistant "LangGraph tutorials" --mock-llm --max-results 2
 ```
 
-## Project Structure
+---
 
-```text
+## 🗂️ Project Structure
+
+```
 deep_research_assistant/
-  __main__.py      CLI entry point
-  config.py        Shared environment loading and workflow labels
-  graph.py         LangGraph workflow
-  llm.py           Gemini client and mock client
-  search.py        DuckDuckGo HTML search
-  scrape.py        Web page scraping and text extraction
-  types.py         Shared state and data shapes
-streamlit_app.py   Streamlit user interface
+├── __main__.py      ← CLI entry point
+├── config.py        ← Environment loading & workflow labels
+├── graph.py         ← LangGraph workflow definition
+├── llm.py           ← Gemini client + mock client
+├── search.py        ← DuckDuckGo HTML search
+├── scrape.py        ← Web scraping & text extraction
+└── types.py         ← Shared state & data shapes
+
+streamlit_app.py     ← Streamlit user interface
 ```
 
-## Notes
+---
 
-- The assistant does not use paid search APIs.
-- Some sites block scraping; those URLs are recorded in the report under errors.
-- Free API tiers can change. Check the Gemini API pricing page before relying on it for production:
+## 📝 Notes
 
-https://ai.google.dev/gemini-api/docs/pricing
+- **No paid search APIs** — DuckDuckGo only.
+- **Scraping errors** — Blocked URLs are noted in the report under *Errors* rather than silently skipped.
+- **Free tier limits** — Gemini's free tier can change. Check pricing before production use:
+  [ai.google.dev/gemini-api/docs/pricing](https://ai.google.dev/gemini-api/docs/pricing)
+
+---
+
+<div align="center">
+
+Made with 🤖 LangGraph · Gemini · Streamlit
+
+</div>
